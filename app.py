@@ -187,8 +187,8 @@ def index():
     <style>
         :root {
             --bg-color: #050505;
-            --panel-bg: #111111;
-            --border-color: #222222;
+            --panel-bg: rgba(17, 17, 17, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
             --text-main: #EAEAEA;
             --text-muted: #888888;
             --accent-blue: #3b82f6;
@@ -196,22 +196,74 @@ def index():
             --accent-red: #ef4444;
             --accent-yellow: #f59e0b;
         }
-        body { 
+        * { box-sizing: border-box; }
+        
+        /* 100% Height, No Body Scroll */
+        html, body { 
+            height: 100%; 
+            overflow: hidden; 
+            margin: 0;
             font-family: 'Inter', -apple-system, sans-serif;
-            padding: 40px 20px; 
             background-color: var(--bg-color); 
             color: var(--text-main); 
-            margin: 0; 
-            background-image: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.1), transparent 50%);
         }
-        .container { max-width: 1000px; margin: 0 auto; position: relative; }
+        
+        /* Subtle Animated AI Node Background */
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.05), transparent 40%);
+            animation: pulseBg 15s ease-in-out infinite alternate;
+        }
+        @keyframes pulseBg {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .container { 
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px;
+            position: relative;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        h1 { 
+            margin: 0; 
+            font-weight: 800; 
+            letter-spacing: -0.5px;
+            font-size: 28px;
+            background: linear-gradient(to right, #ffffff, #a0a0a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        /* Rotating AI Node Icon */
+        .ai-icon {
+            width: 28px; height: 28px;
+            animation: spin 20s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
         
         .github-btn {
-            position: absolute;
-            top: -20px;
-            right: 0;
-            background: #ffffff;
-            color: #000000;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
             text-decoration: none;
             padding: 8px 16px;
             border-radius: 20px;
@@ -221,96 +273,112 @@ def index():
             display: flex;
             align-items: center;
             gap: 6px;
-            box-shadow: 0 4px 14px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(5px);
         }
         .github-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.2);
         }
         .github-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
-        h1 { 
-            text-align: center; 
-            margin-bottom: 20px; 
-            font-weight: 800; 
-            letter-spacing: -0.5px;
-            font-size: 32px;
-            background: linear-gradient(to right, #ffffff, #888888);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        /* Mascot Styles */
-        .mascot-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 40px;
-            height: 60px;
-        }
-        .mascot {
-            font-size: 40px;
-        }
-        .mascot-gif {
-            height: 60px;
-            border-radius: 8px;
-            display: none;
-        }
-        .speech-bubble {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-
         .stats-grid { 
             display: grid; 
-            grid-template-columns: repeat(5, 1fr); 
+            /* Allocate double space to Uptime so it doesn't wrap */
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr; 
             gap: 15px; 
-            margin-bottom: 30px; 
+            margin-bottom: 20px; 
+            flex-shrink: 0;
         }
         .stat-box { 
             background: var(--panel-bg);
-            padding: 24px 15px; 
+            backdrop-filter: blur(10px);
+            padding: 20px 15px; 
             border-radius: 12px; 
             text-align: center; 
             border: 1px solid var(--border-color); 
-            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
         }
         .stat-box:hover { 
             transform: translateY(-2px); 
-            border-color: #333333; 
+            border-color: rgba(255, 255, 255, 0.2); 
         }
-        .stat-value { font-size: 28px; font-weight: 800; margin-bottom: 5px; font-family: 'JetBrains Mono', monospace; }
-        .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600; }
+        .stat-value { 
+            font-size: 26px; 
+            font-weight: 800; 
+            margin-bottom: 5px; 
+            font-family: 'JetBrains Mono', monospace; 
+            white-space: nowrap; 
+        }
+        .stat-label { 
+            font-size: 11px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+            color: var(--text-muted); 
+            font-weight: 600; 
+        }
         
-        .terminal { 
+        .terminal-wrapper {
+            flex-grow: 1;
             background: var(--panel-bg); 
-            padding: 20px; 
             border-radius: 12px; 
             border: 1px solid var(--border-color);
+            box-shadow: inset 0 2px 20px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .terminal-header {
+            background: rgba(0,0,0,0.4);
+            padding: 12px 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            flex-shrink: 0;
+        }
+        
+        .terminal-header-left { display: flex; align-items: center; gap: 8px; }
+        
+        .status-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: blink 2s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .terminal { 
+            padding: 20px; 
             font-family: 'JetBrains Mono', monospace;
             font-size: 13px; 
-            height: 450px; 
             overflow-y: auto; 
+            flex-grow: 1;
             scroll-behavior: smooth;
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
         }
         .terminal::-webkit-scrollbar { width: 6px; }
         .terminal::-webkit-scrollbar-track { background: transparent; }
-        .terminal::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        .terminal::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
         
         .log-line { 
             margin-bottom: 10px; 
             line-height: 1.6; 
             animation: fadeIn 0.3s ease-out forwards;
-            opacity: 0;
-            transform: translateY(5px);
         }
         @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
         
@@ -321,41 +389,39 @@ def index():
         .time { color: var(--text-muted); margin-right: 12px; }
 
         .footer {
-            margin-top: 40px;
+            flex-shrink: 0;
             text-align: center;
             font-size: 12px;
             color: var(--text-muted);
         }
-        .footer a {
-            color: var(--text-muted);
-            text-decoration: underline;
-        }
-        .footer a:hover {
-            color: var(--text-main);
-        }
+        .footer a { color: var(--text-muted); text-decoration: underline; }
+        .footer a:hover { color: var(--text-main); }
         
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .stat-box:first-child { grid-column: 1 / -1; }
-            .github-btn { position: relative; display: table; margin: 0 auto 20px auto; top: 0; }
-            h1 { font-size: 24px; }
-            .mascot-container { flex-direction: column; gap: 10px; height: auto; }
+            .stat-value { font-size: 22px; }
+            .header { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .github-btn { position: absolute; top: 20px; right: 20px; }
         }
     </style>
 </head>
 <body>
+    <div class="bg-animation"></div>
     <div class="container">
-        <a href="https://github.com/palpavasiya/oracle-free-tier-sniper" target="_blank" class="github-btn">
-            <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
-            Star on GitHub
-        </a>
         
-        <h1>Oracle Free Tier Sniper</h1>
-
-        <div class="mascot-container">
-            <div class="mascot" id="mascot-idle">💻🐱</div>
-            <img class="mascot-gif" id="mascot-active" src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" alt="Typing Cat">
-            <div class="speech-bubble" id="speech-bubble">Monitoring Oracle Mainframe API...</div>
+        <div class="header">
+            <h1>
+                <svg class="ai-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                Oracle Free Tier Sniper
+            </h1>
+            <a href="https://github.com/palpavasiya/oracle-free-tier-sniper" target="_blank" class="github-btn">
+                <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+                Star on GitHub
+            </a>
         </div>
         
         <div class="stats-grid">
@@ -366,30 +432,25 @@ def index():
             <div class="stat-box"><div class="stat-value success" id="val-success">--</div><div class="stat-label">Successes</div></div>
         </div>
 
-        <div class="terminal" id="terminal">
-            <div class="log-line" style="color:#858585;">[SYSTEM] Initializing connection to Oracle Cloud...</div>
+        <div class="terminal-wrapper">
+            <div class="terminal-header">
+                <div class="terminal-header-left">
+                    <span class="status-dot"></span> System Online
+                </div>
+                <div>Monitoring Mainframe API</div>
+            </div>
+            <div class="terminal" id="terminal">
+                <div class="log-line" style="color:#858585;">[SYSTEM] Initializing connection to Oracle Cloud...</div>
+            </div>
         </div>
         
         <div class="footer">
-            ⚠️ <strong>EDUCATIONAL PURPOSES ONLY.</strong> By using this software, you agree to the <a href="https://github.com/palpavasiya/oracle-free-tier-sniper/blob/main/DISCLAIMER.md" target="_blank">Legal Disclaimer</a>. The creator is not responsible for any Oracle account suspensions or liability.
+            ⚠️ <strong>EDUCATIONAL PURPOSES ONLY.</strong> By using this software, you agree to the <a href="https://github.com/palpavasiya/oracle-free-tier-sniper/blob/main/DISCLAIMER.md" target="_blank">Legal Disclaimer</a>.
         </div>
     </div>
 
     <script>
         let lastLogCount = 0;
-        const mascotIdle = document.getElementById('mascot-idle');
-        const mascotActive = document.getElementById('mascot-active');
-        const speechBubble = document.getElementById('speech-bubble');
-        
-        const hackerPhrases = [
-            "Sending launch request to Oracle API...",
-            "Validating capacity in Fault Domain...",
-            "Executing autonomous provisioning protocol...",
-            "Bypassing Out of Capacity limitations...",
-            "Analyzing API response headers...",
-            "Initiating compute node handshake...",
-            "Rerouting traffic through availability zones..."
-        ];
 
         async function fetchState() {
             try {
@@ -405,23 +466,8 @@ def index():
 
                 // Update logs if there are new ones
                 if (state.logs.length !== lastLogCount && lastLogCount !== 0) {
-                    // Trigger Mascot Typing Animation
-                    mascotIdle.style.display = 'none';
-                    mascotActive.style.display = 'block';
-                    speechBubble.innerText = hackerPhrases[Math.floor(Math.random() * hackerPhrases.length)];
-                    
-                    setTimeout(() => {
-                        mascotActive.style.display = 'none';
-                        mascotIdle.style.display = 'block';
-                        speechBubble.innerText = "Monitoring API...";
-                    }, 1500);
-                    
                     const terminal = document.getElementById('terminal');
-                    terminal.innerHTML = state.logs.map((log, index) => {
-                        const delay = index * 0.05;
-                        return `<div class="log-line" style="animation-delay: ${delay}s">${log}</div>`;
-                    }).join('');
-                    
+                    terminal.innerHTML = state.logs.map((log) => `<div class="log-line">${log}</div>`).join('');
                 } else if (lastLogCount === 0) {
                     // Initial load
                     const terminal = document.getElementById('terminal');
