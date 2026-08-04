@@ -77,8 +77,9 @@ The bot will now run forever. You can visit your Render URL at any time to watch
 
 ---
 
-## 📜 License
-MIT License - Free to use, modify, and distribute.
+## 📜 License & Legal
+- **License**: MIT License - Free to use, modify, and distribute.
+- **Legal Disclaimer**: This software is for **Educational Purposes Only**. By using this software, you agree to the terms in the [DISCLAIMER.md](DISCLAIMER.md). The creator assumes no liability for Oracle account suspensions or any legal actions.
 
 ---
 

@@ -38,7 +38,6 @@ def add_log(msg, level="info"):
     print(msg, flush=True)
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     
-    # Add color classes based on level
     color_class = "info"
     if level == "error": color_class = "error"
     elif level == "warning": color_class = "warning"
@@ -47,7 +46,6 @@ def add_log(msg, level="info"):
     log_line = f'<span class="time">[{timestamp}]</span> <span class="{color_class}">{msg}</span>'
     state["logs"].insert(0, log_line)
     
-    # Keep only the last 100 logs to prevent memory leaks
     if len(state["logs"]) > 100:
         state["logs"].pop()
 
@@ -144,8 +142,9 @@ def snipe_loop():
         except ServiceError as e:
             state["fails"] += 1
             if e.status == 429 or "TooManyRequests" in e.message:
-                add_log(f"❌ Rate Limit hit (429). Sleeping {retry_delay} seconds...", "error")
-                time.sleep(retry_delay)
+                rate_limit_delay = int(os.environ.get("RATE_LIMIT_DELAY_SECONDS", "300"))
+                add_log(f"❌ Rate Limit hit (429). Sleeping {rate_limit_delay} seconds to prevent ban...", "error")
+                time.sleep(rate_limit_delay)
             else:
                 add_log(f"❌ Capacity Error: {e.message}. Sleeping {retry_delay} seconds...", "error")
                 time.sleep(retry_delay)
@@ -182,62 +181,63 @@ def index():
     return """<!DOCTYPE html>
 <html>
 <head>
-    <title>Oracle Free Tier Sniper</title>
+    <title>Oracle Free Tier Sniper | AI Edition</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --neon-blue: #00f3ff;
-            --neon-pink: #ff00ff;
-            --dark-bg: #090a0f;
-            --glass-bg: rgba(16, 18, 27, 0.6);
-            --glass-border: rgba(0, 243, 255, 0.2);
+            --bg-color: #050505;
+            --panel-bg: #111111;
+            --border-color: #222222;
+            --text-main: #EAEAEA;
+            --text-muted: #888888;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
         }
         body { 
-            font-family: 'Fira Code', monospace; 
-            padding: 20px; 
-            background-color: var(--dark-bg); 
-            color: #d4d4d4; 
+            font-family: 'Inter', -apple-system, sans-serif;
+            padding: 40px 20px; 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
             margin: 0; 
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(0, 243, 255, 0.05), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(255, 0, 255, 0.05), transparent 25%);
+            background-image: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.1), transparent 50%);
         }
         .container { max-width: 1000px; margin: 0 auto; position: relative; }
         
         .github-btn {
             position: absolute;
-            top: 0;
+            top: -20px;
             right: 0;
-            background: linear-gradient(45deg, var(--neon-blue), var(--neon-pink));
-            color: #fff;
+            background: #ffffff;
+            color: #000000;
             text-decoration: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: bold;
-            font-size: 14px;
-            box-shadow: 0 0 15px rgba(0,243,255,0.4);
-            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
+            box-shadow: 0 4px 14px 0 rgba(255, 255, 255, 0.1);
         }
         .github-btn:hover {
-            box-shadow: 0 0 25px rgba(255,0,255,0.6);
             transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.2);
         }
-        .github-btn svg { width: 18px; height: 18px; fill: currentColor; }
+        .github-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
         h1 { 
-            font-family: 'Orbitron', sans-serif;
-            color: #ffffff; 
             text-align: center; 
             margin-bottom: 20px; 
             font-weight: 800; 
-            letter-spacing: 2px;
-            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
-            margin-top: 40px;
+            letter-spacing: -0.5px;
+            font-size: 32px;
+            background: linear-gradient(to right, #ffffff, #888888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         /* Mascot Styles */
@@ -245,111 +245,101 @@ def index():
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 20px;
-            margin-bottom: 30px;
+            gap: 15px;
+            margin-bottom: 40px;
             height: 60px;
         }
         .mascot {
-            font-size: 48px;
-            filter: drop-shadow(0 0 10px var(--neon-pink));
-            transition: transform 0.1s;
+            font-size: 40px;
+        }
+        .mascot-gif {
+            height: 60px;
+            border-radius: 8px;
+            display: none;
         }
         .speech-bubble {
-            background: var(--glass-bg);
-            border: 1px solid var(--neon-pink);
-            padding: 10px 20px;
-            border-radius: 20px;
-            font-family: 'Orbitron', sans-serif;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 8px;
             font-size: 14px;
-            color: #fff;
-            box-shadow: 0 0 15px rgba(255,0,255,0.2);
-            position: relative;
-        }
-        .speech-bubble::before {
-            content: '';
-            position: absolute;
-            left: -10px;
-            top: 50%;
-            transform: translateY(-50%);
-            border-width: 5px 10px 5px 0;
-            border-style: solid;
-            border-color: transparent var(--neon-pink) transparent transparent;
-        }
-        .typing-furious {
-            animation: furious 0.1s infinite;
-        }
-        @keyframes furious {
-            0% { transform: translate(0, 0) rotate(0deg); }
-            25% { transform: translate(-2px, 2px) rotate(-5deg); }
-            50% { transform: translate(2px, -2px) rotate(5deg); }
-            75% { transform: translate(-2px, -2px) rotate(-5deg); }
-            100% { transform: translate(2px, 2px) rotate(5deg); }
+            color: var(--text-muted);
         }
 
         .stats-grid { 
             display: grid; 
             grid-template-columns: repeat(5, 1fr); 
-            gap: 20px; 
+            gap: 15px; 
             margin-bottom: 30px; 
         }
         .stat-box { 
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            padding: 20px 10px; 
-            border-radius: 8px; 
+            background: var(--panel-bg);
+            padding: 24px 15px; 
+            border-radius: 12px; 
             text-align: center; 
-            border: 1px solid var(--glass-border); 
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border: 1px solid var(--border-color); 
             transition: transform 0.2s;
         }
-        .stat-box:hover { transform: translateY(-5px); border-color: var(--neon-pink); box-shadow: 0 0 15px rgba(255,0,255,0.2); }
-        .stat-value { font-size: 28px; font-weight: bold; margin-bottom: 5px; }
-        .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #a1a1aa; font-weight: 600; }
-        
-        .terminal-container {
-            position: relative;
-            padding: 1px;
-            background: linear-gradient(180deg, var(--neon-blue) 0%, transparent 50%, var(--neon-pink) 100%);
-            border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        .stat-box:hover { 
+            transform: translateY(-2px); 
+            border-color: #333333; 
         }
+        .stat-value { font-size: 28px; font-weight: 800; margin-bottom: 5px; font-family: 'JetBrains Mono', monospace; }
+        .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600; }
+        
         .terminal { 
-            background: rgba(5, 5, 10, 0.95); 
+            background: var(--panel-bg); 
             padding: 20px; 
-            border-radius: 8px; 
+            border-radius: 12px; 
+            border: 1px solid var(--border-color);
+            font-family: 'JetBrains Mono', monospace;
             font-size: 13px; 
-            height: 400px; 
+            height: 450px; 
             overflow-y: auto; 
             scroll-behavior: smooth;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
         }
-        .terminal::-webkit-scrollbar { width: 8px; }
-        .terminal::-webkit-scrollbar-track { background: rgba(0,0,0,0.5); border-radius: 4px; }
-        .terminal::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+        .terminal::-webkit-scrollbar { width: 6px; }
+        .terminal::-webkit-scrollbar-track { background: transparent; }
+        .terminal::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
         
         .log-line { 
-            margin-bottom: 8px; 
-            line-height: 1.5; 
-            animation: slideIn 0.3s ease-out forwards;
+            margin-bottom: 10px; 
+            line-height: 1.6; 
+            animation: fadeIn 0.3s ease-out forwards;
             opacity: 0;
-            transform: translateX(-10px);
+            transform: translateY(5px);
         }
-        @keyframes slideIn {
-            to { opacity: 1; transform: translateX(0); }
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
         }
         
-        .success { color: #4ade80; text-shadow: 0 0 5px rgba(74, 222, 128, 0.5); }
-        .error { color: #ff2a2a; text-shadow: 0 0 5px rgba(255, 42, 42, 0.5); }
-        .warning { color: #facc15; }
-        .info { color: var(--neon-blue); }
-        .time { color: #6b7280; margin-right: 10px; }
+        .success { color: var(--accent-green); }
+        .error { color: var(--accent-red); }
+        .warning { color: var(--accent-yellow); }
+        .info { color: var(--text-main); }
+        .time { color: var(--text-muted); margin-right: 12px; }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .footer a {
+            color: var(--text-muted);
+            text-decoration: underline;
+        }
+        .footer a:hover {
+            color: var(--text-main);
+        }
         
         @media (max-width: 768px) {
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .stat-box:first-child { grid-column: 1 / -1; }
-            .github-btn { position: relative; display: table; margin: 0 auto 20px auto; }
-            h1 { margin-top: 10px; font-size: 24px; }
-            .mascot-container { flex-direction: column; gap: 10px; height: auto; margin-bottom: 20px; }
-            .speech-bubble::before { display: none; }
+            .github-btn { position: relative; display: table; margin: 0 auto 20px auto; top: 0; }
+            h1 { font-size: 24px; }
+            .mascot-container { flex-direction: column; gap: 10px; height: auto; }
         }
     </style>
 </head>
@@ -360,42 +350,45 @@ def index():
             Star on GitHub
         </a>
         
-        <h1>⚡ ORACLE SNIPER_</h1>
+        <h1>Oracle Free Tier Sniper</h1>
 
         <div class="mascot-container">
-            <div class="mascot" id="mascot">🐱‍💻</div>
-            <div class="speech-bubble" id="speech-bubble">Initializing Oracle Mainframe...</div>
+            <div class="mascot" id="mascot-idle">💻🐱</div>
+            <img class="mascot-gif" id="mascot-active" src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" alt="Typing Cat">
+            <div class="speech-bubble" id="speech-bubble">Monitoring Oracle Mainframe API...</div>
         </div>
         
         <div class="stats-grid">
-            <div class="stat-box"><div class="stat-value" id="val-uptime" style="color: #a78bfa;">--</div><div class="stat-label">Uptime</div></div>
-            <div class="stat-box"><div class="stat-value" id="val-attempts" style="color: var(--neon-blue);">--</div><div class="stat-label">Total Attempts</div></div>
+            <div class="stat-box"><div class="stat-value" id="val-uptime" style="color: var(--text-main);">--</div><div class="stat-label">Uptime</div></div>
+            <div class="stat-box"><div class="stat-value" id="val-attempts" style="color: var(--accent-blue);">--</div><div class="stat-label">Total Attempts</div></div>
             <div class="stat-box"><div class="stat-value error" id="val-fails">--</div><div class="stat-label">API Fails</div></div>
             <div class="stat-box"><div class="stat-value warning" id="val-false">--</div><div class="stat-label">False Starts</div></div>
             <div class="stat-box"><div class="stat-value success" id="val-success">--</div><div class="stat-label">Successes</div></div>
         </div>
 
-        <div class="terminal-container">
-            <div class="terminal" id="terminal">
-                <div class="log-line" style="color:#858585;">[SYSTEM] Initializing connection to Oracle Cloud...</div>
-            </div>
+        <div class="terminal" id="terminal">
+            <div class="log-line" style="color:#858585;">[SYSTEM] Initializing connection to Oracle Cloud...</div>
+        </div>
+        
+        <div class="footer">
+            ⚠️ <strong>EDUCATIONAL PURPOSES ONLY.</strong> By using this software, you agree to the <a href="https://github.com/palpavasiya/oracle-free-tier-sniper/blob/main/DISCLAIMER.md" target="_blank">Legal Disclaimer</a>. The creator is not responsible for any Oracle account suspensions or liability.
         </div>
     </div>
 
     <script>
         let lastLogCount = 0;
-        const mascot = document.getElementById('mascot');
+        const mascotIdle = document.getElementById('mascot-idle');
+        const mascotActive = document.getElementById('mascot-active');
         const speechBubble = document.getElementById('speech-bubble');
         
         const hackerPhrases = [
-            "Bashing Oracle's API doors down! 🔨",
-            "Stealing capacity from FD-1... 🥷",
-            "OVERRIDING MAINFRAME... 💻",
-            "Injecting 2.0 OCPUs payload... 💉",
-            "GOGOGOGO! DON'T STOP! 🔥",
-            "Oracle says no. We say YES. 🏴‍☠️",
-            "Rerouting traffic through Mumbai... 🌍",
-            "Come on, give us the server! 🙏"
+            "Sending launch request to Oracle API...",
+            "Validating capacity in Fault Domain...",
+            "Executing autonomous provisioning protocol...",
+            "Bypassing Out of Capacity limitations...",
+            "Analyzing API response headers...",
+            "Initiating compute node handshake...",
+            "Rerouting traffic through availability zones..."
         ];
 
         async function fetchState() {
@@ -412,13 +405,16 @@ def index():
 
                 // Update logs if there are new ones
                 if (state.logs.length !== lastLogCount && lastLogCount !== 0) {
-                    // Trigger Mascot Animation
-                    mascot.classList.add('typing-furious');
+                    // Trigger Mascot Typing Animation
+                    mascotIdle.style.display = 'none';
+                    mascotActive.style.display = 'block';
                     speechBubble.innerText = hackerPhrases[Math.floor(Math.random() * hackerPhrases.length)];
                     
                     setTimeout(() => {
-                        mascot.classList.remove('typing-furious');
-                    }, 1000);
+                        mascotActive.style.display = 'none';
+                        mascotIdle.style.display = 'block';
+                        speechBubble.innerText = "Monitoring API...";
+                    }, 1500);
                     
                     const terminal = document.getElementById('terminal');
                     terminal.innerHTML = state.logs.map((log, index) => {
