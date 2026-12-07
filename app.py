@@ -60,6 +60,13 @@ def snipe_loop():
     ocpus = float(os.environ.get("OCI_OCPUS", "2.0"))
     memory_in_gbs = float(os.environ.get("OCI_MEMORY_IN_GBS", "12.0"))
     retry_delay = int(os.environ.get("RETRY_DELAY_SECONDS", "120"))
+    ssh_public_key = os.environ.get("OCI_SSH_PUBLIC_KEY", "").strip()
+    boot_volume_gbs = int(os.environ.get("OCI_BOOT_VOLUME_GBS", "100"))
+    display_name = os.environ.get("OCI_DISPLAY_NAME", "oracle-free-tier-vm")
+
+    if not ssh_public_key:
+        add_log("Missing OCI_SSH_PUBLIC_KEY: a VM without it cannot be logged into", "error")
+        return
     
     if not all([compartment_id, subnet_id, image_id]):
         err_msg = "Missing required Environment Variables (OCI_COMPARTMENT_ID, OCI_SUBNET_ID, OCI_IMAGE_ID)"
@@ -103,9 +110,12 @@ def snipe_loop():
                     assign_public_ip=True
                 ),
                 source_details=oci.core.models.InstanceSourceViaImageDetails(
-                    image_id=image_id
+                    image_id=image_id,
+                    boot_volume_size_in_gbs=boot_volume_gbs
                 ),
-                display_name="oracle-free-tier-vm"
+                # Without an SSH public key the new VM cannot be logged into
+                metadata={"ssh_authorized_keys": ssh_public_key},
+                display_name=display_name
             )
             
             response = compute_client.launch_instance(instance_details)

@@ -47,10 +47,13 @@ In your Render Dashboard, add the following variables under the **Environment** 
 | `OCI_SUBNET_ID` | Your VCN Subnet OCID | `ocid1.subnet.oc1.ap-mumbai-1.aaaaaaaaxample...` |
 | `OCI_IMAGE_ID` | OS Image OCID (e.g., Ubuntu) | `ocid1.image.oc1.ap-mumbai-1.aaaaaaaaxample...` |
 | `OCI_KEY_FILE` | Path to secret file | `/etc/secrets/oci_api_key.pem` |
+| `OCI_SSH_PUBLIC_KEY` | SSH public key put on the new VM (without it you cannot log in) | `ssh-rsa AAAA... you@host` |
 
 #### Optional Variables
 | Variable | Description | Example |
 |----------|-------------|---------|
+| `OCI_BOOT_VOLUME_GBS` | Boot volume size (defaults to 100; Always Free allows 200 GB in total) | `100` |
+| `OCI_DISPLAY_NAME` | Name of the new VM (defaults to oracle-free-tier-vm) | `cloak` |
 | `OCI_AVAILABILITY_DOMAIN` | (Defaults to Mumbai AD-1) | `kIeE:AP-MUMBAI-1-AD-1` |
 | `OCI_SHAPE` | (Defaults to A1.Flex) | `VM.Standard.A1.Flex` |
 | `OCI_OCPUS` | (Defaults to 2.0) | `2.0` |
